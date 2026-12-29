@@ -121,6 +121,7 @@ readme = { file = "README.rst" }
 doc = ["*.*"]
 examples = ["*.py"]
 can = ["py.typed"]
+"can.interfaces.ch9433" = ["LICENSE.txt", "vendor/*.dll", "vendor/USBCAN.h"]
 
 [tool.setuptools.packages.find]
 include = ["can*"]

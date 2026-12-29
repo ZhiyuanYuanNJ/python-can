@@ -104,6 +104,11 @@ can switch the mode at runtime also allow setting it.
       - no
       - raises
       -
+    * - ``ch9433``
+      - selected work mode (normal by default)
+      - no
+      - raises, except with local loopback
+      - See :doc:`interfaces/ch9433` for silent loopback.
     * - ``kvaser``
       - mode unchanged
       - no

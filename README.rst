@@ -80,6 +80,13 @@ Features
 - command line tools for working with CAN buses (see the `docs <https://python-can.readthedocs.io/en/stable/scripts.html>`__)
 - more
 
+WCH CH9433 on Windows
+---------------------
+
+Install the WCH CH372 USB driver and run ``python -m pip install .`` from this
+checkout. The ``ch9433`` interface is built in. See the
+`CH9433 setup and loopback example <doc/interfaces/ch9433.rst>`_.
+
 
 Example usage
 -------------

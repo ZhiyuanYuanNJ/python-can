@@ -1,0 +1,78 @@
+WCH CH9433
+==========
+
+The ``ch9433`` interface supports classic CAN data and remote frames with
+11-bit and 29-bit identifiers on Windows. It uses the WCH USBCAN V1.1 SDK.
+CAN FD and transmission of error frames are unsupported.
+
+Installation
+------------
+
+Install the WCH CH372 USB driver, connect the adapter and run
+``python -m pip install .`` from this checkout. Use 64-bit Python to use
+the bundled ``USBCANx64.dll`` and ``CH375DLL64.dll``. With 32-bit Python,
+place a matching ``CH375DLL.dll`` beside ``USBCAN.dll``. To use another SDK
+directory, pass the full path to the USBCAN DLL as ``dll_path``.
+
+The built-in interface needs no separate Python plugin. An installed
+``python-can-ch9433`` plugin registers the same interface name and takes
+precedence. Use a clean environment to select the built-in implementation.
+
+On Linux, use the `WCH Linux driver <https://github.com/WCHSoftGroup/ch9433_linux>`_
+and the :doc:`socketcan` interface.
+
+Detection and local loopback
+----------------------------
+
+Use the channel returned by discovery. Silent loopback keeps the test local
+to the controller. For normal operation, omit ``mode`` and set the bitrate
+to match the connected bus.
+
+.. code-block:: python
+
+    import can
+    from can.interfaces.ch9433 import WorkMode
+
+    configs = can.detect_available_configs("ch9433")
+    if not configs:
+        raise SystemExit("Check the CH9433 connection, USB driver and SDK DLLs")
+
+    with can.Bus(**configs[0], bitrate=500_000, mode=WorkMode.SILENT_LOOPBACK) as bus:
+        msg = can.Message(arbitration_id=0x123, is_extended_id=False, data=[1, 2])
+        bus.send(msg)
+        print(bus.recv(timeout=1.0))
+
+Configuration
+-------------
+
+* ``channel`` is the device index from 0 to 15. The default is 0.
+  Open each device index only once at a time.
+* ``bitrate`` defaults to 500000 bit/s. ``one_shot=True`` disables retries.
+* ``mode`` accepts ``WorkMode.NORMAL`` (0, default), ``LOOPBACK`` (1),
+  ``SILENT`` (2) or ``SILENT_LOOPBACK`` (3). ``listen_only=True`` selects
+  the silent variant of normal or loopback mode. Silent mode blocks
+  ``send()`` except in local loopback. Setting ``listen_only=False`` with
+  either silent mode raises :class:`ValueError`.
+* ``tx_timeout_ms`` sets the transmit timeout when opening the device.
+  The default is 100 ms and ``0xFFFFFFFF`` waits indefinitely. The SDK
+  cannot change this value for individual ``send(timeout=...)`` calls.
+  A transmit timeout raises :class:`can.CanTimeoutError`.
+* ``can_filters`` are applied in software. Received frames use the host
+  timestamp in seconds at the time the batch was read.
+
+Status and recovery
+-------------------
+
+The bus polls the SDK during ``recv()`` and keeps the last 1024 status
+events in ``bus.status_events``. Check for ``StatusFlag.READ_FAILED`` first
+and reopen the device if necessary. For ``StatusFlag.ERROR_SUMMARY``, use
+``bus.device.recover(event.flag)`` to read the error code. Pass
+``restart=True`` to request bus-off recovery. Use ``bus.device.reset()``
+to reset the device. Keep native receive callbacks disabled while polling.
+
+The Python bindings are adapted from
+`python-can-ch9433 <https://github.com/ZhiyuanYuanNJ/python-can-ch9433>`_
+under the MIT license included in the interface directory. The DLLs and
+header in ``vendor`` come from the
+`WCH CH9433 SDK <https://www.wch.cn/downloads/CH9433EVT_ZIP.html>`_
+and are subject to the vendor's terms.

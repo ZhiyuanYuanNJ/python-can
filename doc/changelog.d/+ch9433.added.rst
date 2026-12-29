@@ -1,0 +1,1 @@
+Added the ``ch9433`` interface for WCH CH9433 USB-CAN adapters on Windows.

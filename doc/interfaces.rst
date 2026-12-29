@@ -19,6 +19,7 @@ The following hardware interfaces are included in python-can:
 
    interfaces/canalystii
    interfaces/cantact
+   interfaces/ch9433
    interfaces/etas
    interfaces/gs_usb
    interfaces/iscan
